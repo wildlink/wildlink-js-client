@@ -61,6 +61,43 @@ describe('WildlinkClient', (): void => {
       expect(client.getDeviceToken).toBeInstanceOf(Function);
     });
   });
+  describe('getDevice()', (): void => {
+    it('should throw if client is not initialized yet', (): void => {
+      const uninitializedClient = new WildlinkClient(SECRET, 1);
+      try {
+        uninitializedClient.getDevice();
+        expect((): void => {}).toBeCalledTimes(0);
+      } catch (error) {
+        expect(error.result).toBeFalsy();
+        expect(error.body).toBe('WildlinkClient has not been initialized yet');
+        expect(error.status).toBe(undefined);
+      }
+    });
+    it('should throw if init() failed to create a device', async (): Promise<
+      void
+    > => {
+      const failedClient = new WildlinkClient(SECRET, 1, {
+        api: 'http://127.0.0.1:1',
+      });
+      try {
+        await failedClient.init();
+      } catch (error) {
+        // device creation is expected to fail against an unreachable API
+      }
+      try {
+        failedClient.getDevice();
+        expect((): void => {}).toBeCalledTimes(0);
+      } catch (error) {
+        expect(error.result).toBeFalsy();
+        expect(error.body).toBe('WildlinkClient has not been initialized yet');
+      }
+    });
+    it('should return the device once initialized', async (): Promise<void> => {
+      const initializedClient = new WildlinkClient(SECRET, 1);
+      await initializedClient.init(DEVICE);
+      expect(initializedClient.getDevice()).toEqual(DEVICE);
+    });
+  });
   const WLClient = new WildlinkClient(SECRET, 1);
   describe('getDeviceToken()', (): void => {
     it('should be defined', (): void => {
