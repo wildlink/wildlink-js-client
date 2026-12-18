@@ -134,7 +134,7 @@ export class WildlinkClient {
   }
 
   public getDevice(): Device {
-    if (!this.init) {
+    if (!this.isInit) {
       throw ApplicationErrorResponse(
         'WildlinkClient has not been initialized yet',
       );
